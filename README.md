@@ -2,6 +2,8 @@
 
 Official implementation of **"Beyond the Grid: Continuous Dictionary Pursuit for Interpretable Signal Decomposition"** (NeurIPS 2026).
 
+[Paper](https://openreview.net/pdf?id=XrVRVRXvqa) · [Project page](https://nick-janssen.github.io/ContinuousDictionaryPursuit/) · [BibTeX](#citation)
+
 CDP decomposes a univariate time series into a sparse sum of closed-form parametric atoms (sine, square, sawtooth, linear, exponential, Gaussian, step, and modulated products). Instead of selecting from a fixed discrete dictionary, CDP optimizes the atom parameters directly over their continuous domains: candidates are initialized from FFT and data-driven priors, briefly optimized in parallel, the winner is refined with L-BFGS, and all accepted atoms are periodically refined jointly. Discontinuous waveforms are handled through differentiable surrogates with annealed sharpness. The result is a decomposition in which every component is a readable equation.
 
 ## Installation
@@ -265,7 +267,8 @@ existing dataset folder works as well.
   title     = {Beyond the Grid: Continuous Dictionary Pursuit for Interpretable Signal Decomposition},
   author    = {Janssen, Nick and Schaller, Melanie and Rosenhahn, Bodo},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2026}
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=XrVRVRXvqa}
 }
 ```
 
