@@ -134,7 +134,7 @@
   <div class="wrap">
     <h2>Method</h2>
     <p class="kicker">A greedy pursuit over a continuous, heterogeneous dictionary.</p>
-    <div class="card figure-card"><img src="static/img/smaller_CDP_Method_Diagram.png" alt="CDP method diagram: atom initialization and truncated optimization, full L-BFGS, global refinement and residual update, repeated until the atom budget is reached or the error stagnates." loading="lazy"></div>
+    <div class="card figure-card"><img width="2223" height="823" src="static/img/smaller_CDP_Method_Diagram.png" alt="CDP method diagram: atom initialization and truncated optimization, full L-BFGS, global refinement and residual update, repeated until the atom budget is reached or the error stagnates." loading="lazy"></div>
     <p class="caption">CDP minimizes $\tfrac12\lVert y-\sum_k \psi_k(t;\theta_k)\rVert_2^2 + \lambda K$ by adding one atom
       $\psi_k$ at a time until the atom budget $K$ is exhausted or the residual stops improving.</p>
     <div class="steps">
@@ -209,7 +209,7 @@
   <div class="wrap">
     <h2>Recovering the generating equations</h2>
     <p class="kicker">On synthetic signals with noise ($\sigma=0.1$), CDP returns the equations that produced them.</p>
-    <div class="card figure-card"><img src="static/img/synthetic_dataset_evaluation.png" alt="Six synthetic signals (trend, sine, square, multiple sines, damped sine, non-stationary) with CDP reconstruction on the training range and forecast beyond t = 0.8." loading="lazy"></div>
+    <div class="card figure-card"><img width="2198" height="894" src="static/img/synthetic_dataset_evaluation.png" alt="Six synthetic signals (trend, sine, square, multiple sines, damped sine, non-stationary) with CDP reconstruction on the training range and forecast beyond t = 0.8." loading="lazy"></div>
     <p class="caption">Reconstruction (orange) on the training range and forecast (green) beyond $t=0.8$.</p>
     <div class="card" style="margin-top:18px">
       <div class="eq-table">
@@ -253,7 +253,7 @@
             data-cap="Fitting time (a) and inference time (b) versus model complexity. A fitted CDP model is a handful of equations, so inference takes 1 to 10 ms, the lowest of all evaluated methods.">Runtime</button>
         </div>
       </div>
-      <div class="figure-card tabs-img" style="padding:0"><img id="pareto-img" src="static/img/reconstruction_pareto.png" alt="Pareto frontier of parameter count versus reconstruction MSE" loading="lazy"></div>
+      <div class="figure-card tabs-img" style="padding:0"><img width="2180" height="1237" id="pareto-img" src="static/img/reconstruction_pareto.png" alt="Pareto frontier of parameter count versus reconstruction MSE" loading="lazy"></div>
       <p class="caption" id="pareto-cap">Parameter count versus training reconstruction MSE (IQM over datasets, 95% bootstrap CIs). CDP and CDP (Modulated) lie on the frontier in the sparse regime. The convex envelope excludes Analysis K-SVD, whose near-zero training residual reflects in-sample denoising rather than a parametric decomposition.</p>
     </div>
     <h3>Comparison with continuous pursuit methods</h3>
