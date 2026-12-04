@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continuous Dictionary Pursuit</title>
+  <meta name="description" content="Beyond the Grid: Continuous Dictionary Pursuit for Interpretable Signal Decomposition (NeurIPS 2026). CDP decomposes a time series into a few closed-form atoms whose parameters are optimized over continuous domains.">
+  <meta property="og:title" content="Beyond the Grid: Continuous Dictionary Pursuit (NeurIPS 2026)">
+  <meta property="og:description" content="Interpretable signal decomposition into a few readable closed-form components.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f6bed'/%3E%3Cpath d='M4 16c3-9 6-9 8 0s5 9 8 0 5-9 8 0' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="static/js/plot.js"></script>
+  <script defer src="static/js/atoms.js"></script>
+  <script defer src="static/js/main.js"></script>
+</head>
+<body>
+
+<header class="hero wrap">
+  <span class="venue">NeurIPS 2026</span>
+  <h1>Beyond the Grid: <span class="grad">Continuous Dictionary Pursuit</span> for Interpretable Signal Decomposition</h1>
+  <div class="authors">
+    <a href="https://www.tnt.uni-hannover.de/" target="_blank" rel="noopener">Nick Janssen</a>
+    <a href="https://www.tnt.uni-hannover.de/" target="_blank" rel="noopener">Melanie Schaller</a>
+    <a href="https://www.tnt.uni-hannover.de/" target="_blank" rel="noopener">Bodo Rosenhahn</a>
+  </div>
+  <div class="affil">Institute of Information Processing, Leibniz University Hannover</div>
+  <div class="buttons">
+    <!-- TODO: replace with the OpenReview / arXiv link once available -->
+    <span class="btn disabled" title="Link follows with the camera-ready version">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z"/></svg>
+      Paper (soon)
+    </span>
+    <a class="btn" href="https://github.com/nick-janssen/ContinuousDictionaryPursuit" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>
+      Code
+    </a>
+    <a class="btn" href="#bibtex">
+      <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+      BibTeX
+    </a>
+  </div>
+</header>
+
+<div class="teaser wrap">
+  <div class="card">
+    <div class="teaser-head">
+      <span class="teaser-title">Greedy pursuit on real traffic data (PEMS04): one closed-form atom at a time</span>
+      <span class="teaser-step" id="teaser-step"></span>
+    </div>
+    <div id="teaser-plot"></div>
+    <div class="chips" id="teaser-chips"></div>
+  </div>
+  <p class="caption">CDP adds atoms in greedy order and finds the 24-hour and 12-hour cycles and the weekly
+    (168 h) pattern of traffic flow without being told about them. Every component is an equation with
+    interpretable parameters, and the model extrapolates into the unseen forecast window by evaluating those equations.</p>
+</div>
+
+<section class="soft">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="tldr"><b>TL;DR</b>: CDP decomposes a signal into a sparse sum of closed-form functions (sines, square
+      and sawtooth waves, trends, Gaussians, steps and their products), with parameters optimized over continuous domains rather
+      than picked from a fixed grid.</p>
+    <p>Deep learning models achieve high accuracy in signal processing but remain difficult to interpret.
+      Classical matching pursuit and sparse coding offer better transparency but suffer from spectral leakage and grid
+      mismatch when signal frequencies do not align with discrete dictionary atoms. We introduce Continuous Dictionary
+      Pursuit (CDP), a framework for interpretable signal decomposition that learns the parameters of closed-form functions
+      directly from data. CDP optimizes over a continuous manifold of differentiable atoms and, unlike prior continuous
+      pursuit methods that operate on a single analytic family, searches a heterogeneous library spanning periodic, trend,
+      transient, and discontinuous structures. The algorithm employs a greedy iterative strategy using data-driven priors
+      and gradient-based optimization to isolate individual signal components, with discontinuous waveforms made
+      differentiable through spectral sharpness annealing. To ensure a sparse atom set for reconstruction, the framework
+      utilizes a stopping criterion based on a predefined atom budget and residual error convergence.</p>
+    <p>Evaluations on synthetic and real-world datasets show that CDP removes the grid discretization error for atom
+      families contained in its library, recovers generative parameters to within 1% on stationary synthetic signals
+      expressible in that library, and achieves the best sparsity-accuracy trade-off among classical, continuous-pursuit,
+      and neural baselines in the sparse regime. Beyond decomposition, we demonstrate that the extracted atoms can serve as
+      structured curriculum targets for training sequence models, improving forecasting accuracy over standard end-to-end
+      training on most evaluated datasets. The method offers a glass-box alternative for signal decomposition by providing
+      high reconstruction fidelity alongside direct physical interpretability.</p>
+  </div>
+</section>
+
+<section id="grid">
+  <div class="wrap">
+    <h2>The grid problem</h2>
+    <p class="kicker">Move the frequency between two grid points and watch a fixed dictionary fall apart.</p>
+    <div class="card">
+      <div class="demo-grid">
+        <div>
+          <div class="legend">
+            <span style="--c:var(--truth)">true signal</span>
+            <span style="--c:var(--omp)">fixed Fourier grid (top-K atoms)</span>
+            <span class="dash" style="--c:var(--cdp)">one continuous atom</span>
+          </div>
+          <div id="gd-time"></div>
+        </div>
+        <div>
+          <div class="legend">
+            <span style="--c:var(--omp)">grid coefficients</span>
+            <span class="dash" style="--c:var(--ink)">true frequency</span>
+            <span style="--c:var(--cdp)">continuous estimate</span>
+          </div>
+          <div id="gd-spec"></div>
+        </div>
+      </div>
+      <div class="readouts">
+        <div>
+          <label class="slider"><span>frequency f</span><input id="gd-f" type="range" min="2" max="9" step="0.01" value="4.5" aria-label="Signal frequency"><output id="gd-f-out"></output></label>
+          <label class="slider"><span>grid atoms K</span><input id="gd-k" type="range" min="1" max="20" step="1" value="1" aria-label="Number of grid atoms"><output id="gd-k-out"></output></label>
+        </div>
+        <div class="readouts" style="margin:0">
+          <div class="readout grid-r"><div class="k">Fixed grid</div><div class="v" id="gd-grid-v"></div><div class="s" id="gd-grid-s"></div></div>
+          <div class="readout cdp-r"><div class="k">Continuous</div><div class="v" id="gd-cdp-v"></div><div class="s" id="gd-cdp-s"></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Computed live in your browser: 128 samples of $\sin(2\pi f t + 0.3)$ on $t\in[0,1)$. The grid
+      keeps the $K$ strongest Fourier bins at integer frequencies, as a fixed-dictionary pursuit would. When $f$ falls between bins,
+      the energy leaks across many of them, and the grid model repeats with period 1 beyond the observed window. A single
+      atom whose frequency is optimized continuously (here a golden-section search around the strongest bin) fits the signal exactly and
+      keeps extrapolating correctly. This toy example shows the effect CDP targets; it is not the full algorithm.</p>
+  </div>
+</section>
+
+<section class="soft" id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="kicker">A greedy pursuit over a continuous, heterogeneous dictionary.</p>
+    <div class="card figure-card"><img src="static/img/smaller_CDP_Method_Diagram.png" alt="CDP method diagram: atom initialization and truncated optimization, full L-BFGS, global refinement and residual update, repeated until the atom budget is reached or the error stagnates." loading="lazy"></div>
+    <p class="caption">CDP minimizes $\tfrac12\lVert y-\sum_k \psi_k(t;\theta_k)\rVert_2^2 + \lambda K$ by adding one atom
+      $\psi_k$ at a time until the atom budget $K$ is exhausted or the residual stops improving.</p>
+    <div class="steps">
+      <div class="card step"><div class="n" style="background:#e8912d">1</div><h4>Propose</h4>
+        <p>Candidates of every atom family are initialized from data-driven priors (FFT peaks of the residual for
+        periodic atoms) and briefly optimized in parallel.</p></div>
+      <div class="card step"><div class="n" style="background:#d64545">2</div><h4>Refine</h4>
+        <p>The best candidate is fully optimized with L-BFGS under soft barrier penalties that keep its parameters
+        in a valid range.</p></div>
+      <div class="card step"><div class="n" style="background:#4f6bed">3</div><h4>Re-fit jointly</h4>
+        <p>Periodically, all accepted atoms are refined together, so earlier choices can adapt to later ones.</p></div>
+      <div class="card step"><div class="n" style="background:#0f9d8a">4</div><h4>Subtract</h4>
+        <p>The atom is removed from the residual. Discontinuous waveforms use smooth surrogates whose sharpness
+        $\kappa$ is annealed during optimization.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="atoms">
+  <div class="wrap">
+    <h2>The atom library</h2>
+    <p class="kicker">Eight closed-form families. Drag the sliders: every parameter is continuous and differentiable.</p>
+    <div class="atoms" id="atom-lib"></div>
+    <p class="caption">Square and step atoms are shown in their differentiable form. Increase $\kappa$ to see the spectral
+      annealing schedule sharpen them towards the hard waveform (dashed) that is used at evaluation time. Modulated atoms
+      multiply a carrier with a modulator, for example a sine with an exponential envelope (a damped oscillation).</p>
+  </div>
+</section>
+
+<section class="soft" id="explorer">
+  <div class="wrap">
+    <h2>Explore real decompositions</h2>
+    <p class="kicker">The CDP decompositions from the paper (10 atoms, seed 0) on all 13 benchmark datasets.</p>
+    <div class="pill-row" id="ex-datasets"></div>
+    <div class="explorer">
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="ex-view">
+            <button class="on" data-view="zoom">Zoom at forecast start</button>
+            <button data-view="overview">Full series</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="ex-omp" checked> OMP with 10 atoms</label>
+          <button class="ghost-btn" id="ex-play">▶ Add atoms one by one</button>
+          <button class="ghost-btn" id="ex-all">All atoms</button>
+        </div>
+        <div class="legend">
+          <span style="--c:var(--truth)">signal</span>
+          <span style="--c:var(--cdp)">CDP (selected atoms)</span>
+          <span class="dash" style="--c:var(--omp)">OMP reconstruction (train only)</span>
+        </div>
+        <div id="ex-plot"></div>
+        <div class="legend" style="margin-top:10px"><span style="--c:var(--mute)">individual atoms (hover an atom in the list to highlight it)</span></div>
+        <div id="ex-comp"></div>
+        <div class="metrics" id="ex-metrics"></div>
+        <p class="note" id="ex-meta"></p>
+      </div>
+      <div class="card atom-list">
+        <div class="list-head"><span class="ttl">Atoms in greedy order</span><span class="note" style="margin:0">click to toggle</span></div>
+        <div id="ex-atoms"></div>
+        <p class="note" style="padding:0 10px">Times are in the dataset's own units; amplitudes are in units of the
+          training standard deviation. sq<sub>D</sub> is a square wave with duty cycle D, H is the step function.</p>
+      </div>
+    </div>
+    <p class="caption">Atoms are evaluated from their stored parameters in your browser, which reproduces the stored
+      model output exactly. MSE values are on the normalized signal, computed from the stored training reconstructions
+      for both methods; the forecast MSE covers the final 20% of each series. Only the training reconstruction is stored
+      for OMP, so it ends at the forecast boundary.</p>
+  </div>
+</section>
+
+<section id="synthetic">
+  <div class="wrap">
+    <h2>Recovering the generating equations</h2>
+    <p class="kicker">On synthetic signals with noise ($\sigma=0.1$), CDP returns the equations that produced them.</p>
+    <div class="card figure-card"><img src="static/img/synthetic_dataset_evaluation.png" alt="Six synthetic signals (trend, sine, square, multiple sines, damped sine, non-stationary) with CDP reconstruction on the training range and forecast beyond t = 0.8." loading="lazy"></div>
+    <p class="caption">Reconstruction (orange) on the training range and forecast (green) beyond $t=0.8$.</p>
+    <div class="card" style="margin-top:18px">
+      <div class="eq-table">
+        <div class="eq-item"><div class="lbl">Off-grid superposition</div>
+          <div class="row"><span class="tag">$y$</span><span>$1.5\sin(2\pi\cdot 5.8\,t) + \sin(2\pi\cdot 10.3\,t + 0.5)$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$1.5\sin(2\pi\cdot 5.8\,t) + \sin(2\pi\cdot 10.3\,t + 0.5)$</span></div></div>
+        <div class="eq-item"><div class="lbl">Sine</div>
+          <div class="row"><span class="tag">$y$</span><span>$1.5\sin(2\pi\cdot 4.0\,t)$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$1.4996\sin(2\pi\cdot 4.0006\,t - 0.0059) - 0.005$</span></div></div>
+        <div class="eq-item"><div class="lbl">Damped sine (modulated atom)</div>
+          <div class="row"><span class="tag">$y$</span><span>$2.0\sin(2\pi\cdot 5\,t)\,e^{-1.5t}$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$2.04\sin(2\pi\cdot 5.0049\,t + 0.0199)\,e^{-1.3902t} - 0.07$</span></div></div>
+        <div class="eq-item"><div class="lbl">Square wave, duty cycle 0.7</div>
+          <div class="row"><span class="tag">$y$</span><span>$1.5\,\mathrm{sign}\big(\sin(2\pi\cdot 4.0\,t) - \cos(0.7\pi)\big)$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$1.514\tanh\!\big(\tfrac{\kappa}{2}(\sin(2\pi\cdot 3.996\,t+\varphi) - \cos(0.7001\pi))\big)$</span></div></div>
+        <div class="eq-item"><div class="lbl">Linear trend</div>
+          <div class="row"><span class="tag">$y$</span><span>$0.5\,t$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$0.5\,t - 0.0008$</span></div></div>
+        <div class="eq-item"><div class="lbl">Regime change (non-stationary)</div>
+          <div class="row"><span class="tag">$y$</span><span>$1.3\sin(2\pi\cdot 4t)\,H(t-0.5) + 0.2$</span></div>
+          <div class="row"><span class="tag">$\hat y$</span><span>$1.2875\sin(2\pi\cdot 4.0574\,t - 0.15)\,\sigma\big(500(t-0.505)\big) + 0.19$</span></div></div>
+      </div>
+      <p class="note">With both frequencies of the off-grid superposition between FFT bins, OMP reaches a reconstruction
+        MSE of 0.36, while CDP recovers both components exactly.</p>
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="results">
+  <div class="wrap">
+    <h2>Sparsity vs. accuracy</h2>
+    <p class="kicker">Across 13 real-world benchmarks, CDP gives the best trade-off in the sparse regime it targets.</p>
+    <div class="card">
+      <div class="controls">
+        <div class="seg" data-tabs="#pareto-img" data-caption="#pareto-cap">
+          <button class="on" data-src="static/img/reconstruction_pareto.png" data-alt="Pareto frontier of parameter count versus reconstruction MSE"
+            data-cap="Parameter count versus training reconstruction MSE (IQM over datasets, 95% bootstrap CIs). CDP and CDP (Modulated) lie on the frontier in the sparse regime. The convex envelope excludes Analysis K-SVD, whose near-zero training residual reflects in-sample denoising rather than a parametric decomposition.">Reconstruction</button>
+          <button data-src="static/img/prediction_pareto.png" data-alt="Pareto frontier of parameter count versus forecasting MSE"
+            data-cap="Parameter count versus out-of-sample forecasting MSE. CDP stays at the sparse end of the frontier, with far fewer parameters than deep learning baselines.">Forecasting</button>
+          <button data-src="static/img/runtime_pareto.png" data-alt="Fitting and inference time versus parameter count"
+            data-cap="Fitting time (a) and inference time (b) versus model complexity. A fitted CDP model is a handful of equations, so inference takes 1 to 10 ms, the lowest of all evaluated methods.">Runtime</button>
+        </div>
+      </div>
+      <div class="figure-card tabs-img" style="padding:0"><img id="pareto-img" src="static/img/reconstruction_pareto.png" alt="Pareto frontier of parameter count versus reconstruction MSE" loading="lazy"></div>
+      <p class="caption" id="pareto-cap">Parameter count versus training reconstruction MSE (IQM over datasets, 95% bootstrap CIs). CDP and CDP (Modulated) lie on the frontier in the sparse regime. The convex envelope excludes Analysis K-SVD, whose near-zero training residual reflects in-sample denoising rather than a parametric decomposition.</p>
+    </div>
+    <h3>Training reconstruction MSE at K = 5 atoms</h3>
+    <div class="card table-wrap"><table class="res" id="recon-table"></table></div>
+    <p class="caption">Mean over 3 seeds; best per dataset in bold, excluding Analysis K-SVD (grey) for the reason above.
+      CDP-sine is an ablation restricted to sine atoms.</p>
+  </div>
+</section>
+
+<section id="curriculum">
+  <div class="wrap">
+    <h2>Atoms as a training curriculum</h2>
+    <p class="kicker">Feeding CDP atoms to a sequence model one at a time, coarse to fine, improves its forecasts.</p>
+    <div class="card">
+      <p style="margin-bottom:10px">An S4D model is first trained on the sum of the first atoms, then on progressively more of
+        them, before fine-tuning on the real signal. Only the curriculum targets change between conditions. Pick a
+        curriculum to compare it with standard end-to-end training:</p>
+      <div class="controls"><div class="seg" id="cur-methods"></div></div>
+      <p id="cur-summary" style="margin:0 0 4px"></p>
+      <div id="cur-plot"></div>
+      <p class="note">Relative change in out-of-sample forecast MSE compared with standard training (negative is better);
+        the bars are clipped at +60%. Values are IQMs over 10 training seeds, taken from Table 2 of the paper, where the bootstrap
+        confidence intervals are also given.</p>
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="code">
+  <div class="wrap narrow">
+    <h2>Use it</h2>
+    <p class="kicker">Install with <code>uv sync</code> (or <code>pip install .</code>), then decompose any 1-D signal:</p>
+    <div class="code-wrap">
+      <pre class="code" id="code-snippet">import torch
+from src.models.cdp import ContinuousDictionaryPursuit, SineAtom, LinearAtom, StepAtom
+
+t = torch.linspace(0, 1, 1000)
+signal = 1.5 * torch.sin(2 * torch.pi * 5.8 * t) + 2.0 * t + 1.0 * (t > 0.6).float()
+
+cdp = ContinuousDictionaryPursuit(experiment_dir=None, atom_types=[SineAtom, LinearAtom, StepAtom])
+cdp.fit(t, signal, n_atoms=3)
+print(cdp)  # one row per atom with its fitted parameters</pre>
+      <button class="copy" data-target="#code-snippet">Copy</button>
+    </div>
+    <p class="caption">The repository also contains all baselines, configs for every experiment and the curriculum
+      learning code. See the <a href="https://github.com/nick-janssen/ContinuousDictionaryPursuit">README</a>.</p>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap narrow">
+    <h2>BibTeX</h2>
+    <div class="code-wrap">
+      <pre class="code" id="bib">@inproceedings{janssen2026cdp,
+  title     = {Beyond the Grid: Continuous Dictionary Pursuit for Interpretable Signal Decomposition},
+  author    = {Janssen, Nick and Schaller, Melanie and Rosenhahn, Bodo},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
+}</pre>
+      <button class="copy" data-target="#bib">Copy</button>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  Leibniz University Hannover · Institute of Information Processing ·
+  <a href="https://github.com/nick-janssen/ContinuousDictionaryPursuit">github.com/nick-janssen/ContinuousDictionaryPursuit</a>
+</footer>
+
+</body>
+</html>
