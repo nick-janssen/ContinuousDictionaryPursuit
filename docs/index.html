@@ -257,9 +257,29 @@
       <div class="figure-card tabs-img" style="padding:0"><img id="pareto-img" src="static/img/reconstruction_pareto.png" alt="Pareto frontier of parameter count versus reconstruction MSE" loading="lazy"></div>
       <p class="caption" id="pareto-cap">Parameter count versus training reconstruction MSE (IQM over datasets, 95% bootstrap CIs). CDP and CDP (Modulated) lie on the frontier in the sparse regime. The convex envelope excludes Analysis K-SVD, whose near-zero training residual reflects in-sample denoising rather than a parametric decomposition.</p>
     </div>
-    <h3>Training reconstruction MSE at K = 5 atoms</h3>
+    <h3>Comparison with continuous pursuit methods</h3>
+    <p>NOMP and SFW share CDP's off-grid parameter refinement but use a single sinusoid family. In the sparse regime
+      (K = 2 to 5), CDP has the lowest median out-of-sample forecasting error across the 13 datasets. At K = 10 the methods
+      are close, and at large budgets (K &ge; 20) the single-family methods win through their exact update steps.</p>
+    <div class="card table-wrap"><table class="res">
+      <thead><tr><th>Atoms K</th><th>NOMP</th><th>SFW</th><th class="ours">CDP</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>0.97</td><td>0.87</td><td class="best ours">0.65</td></tr>
+        <tr><td>3</td><td>1.05</td><td>0.84</td><td class="best ours">0.62</td></tr>
+        <tr><td>5</td><td>0.93</td><td>0.93</td><td class="best ours">0.64</td></tr>
+        <tr><td>10</td><td class="best">0.73</td><td class="best">0.73</td><td class="ours">0.76</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Median test (forecasting) MSE across the 13 datasets; lower is better.</p>
+
+    <h3>Where the gains come from: training reconstruction at K = 5</h3>
+    <p>Per-dataset in-sample fit isolates two effects. With a matched sine-only library (CDP-sine), CDP's optimizer is
+      on par with NOMP and SFW on strongly periodic data (PEMS, Solar, Traffic). The full mixed-morphology library adds
+      13&ndash;28% on datasets with switching or spiky structure (Electricity, PEMS07, Weather). On smooth, sine-dominated
+      series NOMP keeps a small edge in training fit.</p>
     <div class="card table-wrap"><table class="res" id="recon-table"></table></div>
-    <p class="caption">Mean over 3 seeds; best per dataset in bold, excluding Analysis K-SVD (grey) for the reason above.
+    <p class="caption">Training reconstruction MSE, mean over 3 seeds; best per dataset in bold, excluding Analysis K-SVD
+      (grey), whose near-zero training residual reflects in-sample denoising rather than a parametric decomposition.
       CDP-sine is an ablation restricted to sine atoms.</p>
   </div>
 </section>
